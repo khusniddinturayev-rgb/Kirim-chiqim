@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Daftar — Kirim-chiqim</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2B2A28">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Daftar">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+  :root{
+    --paper:#F6F1E4;
+    --paper-line:#D9CFB6;
+    --ink:#2B2A28;
+    --ink-soft:#6B6457;
+    --red:#A23B2E;
+    --green:#3F6B4A;
+    --gold:#B98A2E;
+    --blue:#2E6B8C;
+    --card:#FFFDF8;
+    --shadow: 0 2px 0 rgba(43,42,40,0.06);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color: transparent;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    background:
+      repeating-linear-gradient(180deg, transparent 0 35px, var(--paper-line) 35px 36px),
+      var(--paper);
+    font-family:'Manrope', sans-serif;
+    color:var(--ink);
+    min-height:100vh;
+    padding-bottom:78px;
+  }
+  .margin-rule{
+    position:fixed; top:0; bottom:0; left:34px; width:1px; background:rgba(162,59,46,0.25); z-index:0;
+  }
+  header, .report-header{
+    position:relative; z-index:1;
+    padding:26px 20px 12px 50px;
+  }
+  .eyebrow{
+    font-size:12px; letter-spacing:0.14em; text-transform:uppercase; color:var(--ink-soft); font-weight:700;
+  }
+  h1{
+    font-family:'Caveat', cursive;
+    font-size:42px; line-height:1; margin:2px 0 0 0; font-weight:700; color:var(--ink);
+  }
+  .balance-card{
+    position:relative; z-index:1;
+    margin:8px 16px 14px 50px;
+    background:var(--card);
+    border:1px solid var(--paper-line);
+    border-radius:14px;
+    padding:16px 20px;
+    box-shadow:var(--shadow);
+  }
+  .balance-label{font-size:11.5px; color:var(--ink-soft); font-weight:600; letter-spacing:0.04em; text-transform:uppercase;}
+  .balance-amount{
+    font-family:'Caveat', cursive; font-weight:700; font-size:42px; line-height:1.15; margin-top:2px;
+  }
+  .balance-amount.neg{color:var(--red);}
+  .balance-amount.pos{color:var(--green);}
+  .sub-row{
+    display:flex; gap:18px; margin-top:8px; font-size:12.5px; color:var(--ink-soft);
+  }
+  .sub-row b{color:var(--ink); font-weight:700;}
+  .dot{display:inline-block; width:7px; height:7px; border-radius:50%; margin-right:5px;}
+  .dot.in{background:var(--green);}
+  .dot.out{background:var(--red);}
+
+  /* Currency strip */
+  .fx-strip{
+    position:relative; z-index:1;
+    margin:0 16px 14px 50px;
+    display:flex; gap:8px;
+    overflow-x:auto; scrollbar-width:none;
+  }
+  .fx-strip::-webkit-scrollbar{display:none;}
+  .fx-card{
+    flex:0 0 auto; width:148px;
+    background:var(--card); border:1px solid var(--paper-line); border-radius:13px;
+    padding:12px 13px; box-shadow:var(--shadow);
+  }
+  .fx-card-head{display:flex; justify-content:space-between; align-items:center;}
+  .fx-flag{font-size:16px;}
+  .fx-code{font-size:11px; font-weight:800; color:var(--ink-soft); letter-spacing:0.04em;}
+  .fx-rate{font-family:'Caveat',cursive; font-weight:700; font-size:22px; margin-top:4px;}
+  .fx-rate-label{font-size:9.5px; color:var(--ink-soft); margin-top:-2px;}
+  .fx-divider{height:1px; background:var(--paper-line); margin:8px 0;}
+  .fx-held{font-size:13px; font-weight:800;}
+  .fx-held-label{font-size:9.5px; color:var(--ink-soft);}
+  .fx-pl{font-size:11px; font-weight:700; margin-top:3px;}
+  .fx-pl.pos{color:var(--green);}
+  .fx-pl.neg{color:var(--red);}
+  .fx-pl.zero{color:var(--ink-soft); font-weight:600;}
+  .fx-actions{display:flex; gap:6px; margin-top:9px;}
+  .fx-actions button{
+    flex:1; padding:7px 0; border-radius:8px; font-weight:700; font-size:11px; border:1px solid var(--paper-line);
+    background:var(--paper); color:var(--ink);
+  }
+  .fx-actions button.primary{background:var(--ink); color:var(--paper); border-color:var(--ink);}
+  .fx-stale{font-size:9px; color:var(--gold); margin-top:2px;}
+
+  .section-title{
+    position:relative; z-index:1;
+    margin:18px 16px 8px 50px;
+    font-size:12.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.07em; color:var(--ink-soft);
+    display:flex; justify-content:space-between; align-items:center;
+  }
+  .cat-scroll{
+    position:relative; z-index:1;
+    display:flex; gap:10px; overflow-x:auto; padding:2px 16px 6px 50px;
+    scrollbar-width:none;
+  }
+  .cat-scroll::-webkit-scrollbar{display:none;}
+  .cat-pill{
+    flex:0 0 auto; padding:9px 14px; border-radius:20px; font-size:13px; font-weight:600;
+    background:var(--card); border:1px solid var(--paper-line); color:var(--ink-soft); white-space:nowrap;
+    display:flex; align-items:center; gap:6px;
+  }
+  .cat-pill .amt{font-weight:800; color:var(--ink);}
+
+  .list{
+    position:relative; z-index:1;
+    margin:8px 16px 0 50px;
+    display:flex; flex-direction:column; gap:10px;
+  }
+  .empty{
+    margin:36px 16px 0 50px; text-align:center; color:var(--ink-soft); font-size:13.5px; line-height:1.6;
+  }
+  .empty .big{font-family:'Caveat', cursive; font-size:28px; color:var(--ink); display:block; margin-bottom:4px;}
+
+  .entry{
+    background:var(--card); border:1px solid var(--paper-line); border-radius:12px;
+    padding:13px 14px; display:flex; align-items:center; gap:12px; box-shadow:var(--shadow);
+  }
+  .entry .icon{
+    width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center;
+    font-size:17px; flex:0 0 auto;
+  }
+  .entry .info{flex:1; min-width:0;}
+  .entry .cat-name{font-weight:700; font-size:14px;}
+  .entry .meta{font-size:11.5px; color:var(--ink-soft); margin-top:1px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .entry .amount{font-weight:800; font-size:15px; font-variant-numeric:tabular-nums; white-space:nowrap;}
+  .entry .amount.in{color:var(--green);}
+  .entry .amount.out{color:var(--red);}
+  .entry .del{
+    background:none; border:none; color:var(--paper-line); font-size:18px; padding:4px 2px; cursor:pointer; line-height:1;
+  }
+  .entry .del:active{color:var(--red);}
+
+  .fab{
+    position:fixed; right:20px; bottom:78px; z-index:5;
+    width:58px; height:58px; border-radius:50%;
+    background:var(--ink); color:var(--paper);
+    border:none; font-size:28px; box-shadow:0 6px 16px rgba(43,42,40,0.3);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .fab:active{transform:scale(0.94);}
+
+  .bottom-nav{
+    position:fixed; left:0; right:0; bottom:0; z-index:6;
+    background:var(--card); border-top:1px solid var(--paper-line);
+    display:flex; padding:7px 0 calc(7px + env(safe-area-inset-bottom));
+  }
+  .nav-btn{
+    flex:1; background:none; border:none; display:flex; flex-direction:column; align-items:center; gap:2px;
+    color:var(--ink-soft); font-size:10.5px; font-weight:700; padding:4px 0;
+  }
+  .nav-btn .nav-ic{font-size:18px;}
+  .nav-btn.active{color:var(--ink);}
+
+  .page{display:none;}
+  .page.active{display:block;}
+
+  /* Report */
+  .period-tabs{
+    display:flex; gap:8px; margin:12px 16px 16px 50px; position:relative; z-index:1;
+  }
+  .period-tab{
+    flex:1; padding:9px 0; border-radius:10px; border:1px solid var(--paper-line); background:var(--card);
+    font-size:12.5px; font-weight:700; color:var(--ink-soft); text-align:center;
+  }
+  .period-tab.active{background:var(--ink); color:var(--paper); border-color:var(--ink);}
+
+  .report-summary{
+    display:flex; gap:10px; margin:0 16px 16px 50px; position:relative; z-index:1;
+  }
+  .summary-box{
+    flex:1; background:var(--card); border:1px solid var(--paper-line); border-radius:12px; padding:11px 13px;
+  }
+  .summary-box .sval{font-family:'Caveat',cursive; font-weight:700; font-size:22px;}
+  .summary-box .sval.green{color:var(--green);}
+  .summary-box .sval.red{color:var(--red);}
+
+  .report-block{
+    position:relative; z-index:1; margin:0 16px 18px 50px;
+    background:var(--card); border:1px solid var(--paper-line); border-radius:13px; padding:14px 15px;
+  }
+  .report-block h3{
+    font-size:12.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--ink-soft);
+    margin:0 0 12px;
+  }
+  .chart-wrap{position:relative; height:180px;}
+  .chart-wrap.donut{height:200px;}
+  .cat-bar-row{
+    display:flex; align-items:center; gap:10px; margin-bottom:10px;
+  }
+  .cat-bar-row:last-child{margin-bottom:0;}
+  .cat-bar-row .cb-icon{font-size:15px; width:20px; text-align:center;}
+  .cat-bar-row .cb-info{flex:1; min-width:0;}
+  .cat-bar-row .cb-top{display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:3px;}
+  .cat-bar-row .cb-name{font-weight:600;}
+  .cat-bar-row .cb-amt{font-weight:800; font-variant-numeric:tabular-nums;}
+  .cat-bar-track{height:6px; background:var(--paper); border-radius:4px; overflow:hidden;}
+  .cat-bar-fill{height:100%; border-radius:4px;}
+  .report-empty{font-size:12.5px; color:var(--ink-soft); padding:4px 0;}
+
+  .pl-summary-row{display:flex; justify-content:space-between; font-size:13px; padding:6px 0;}
+  .pl-summary-row.total{border-top:1px dashed var(--paper-line); margin-top:2px; padding-top:10px; font-weight:800;}
+  .pl-summary-row .lbl{color:var(--ink-soft);}
+  .pl-summary-row .val.pos{color:var(--green); font-weight:700;}
+  .pl-summary-row .val.neg{color:var(--red); font-weight:700;}
+  .fx-pl-grid{display:flex; flex-direction:column; gap:10px;}
+  .fx-pl-item{display:flex; justify-content:space-between; align-items:center; font-size:13px;}
+  .fx-pl-item .fname{font-weight:700; display:flex; align-items:center; gap:6px;}
+
+  /* Sheet (modal) */
+  .sheet-backdrop{
+    position:fixed; inset:0; background:rgba(43,42,40,0.45); z-index:10;
+    opacity:0; pointer-events:none; transition:opacity 0.2s;
+  }
+  .sheet-backdrop.show{opacity:1; pointer-events:auto;}
+  .sheet{
+    position:fixed; left:0; right:0; bottom:0; z-index:11;
+    background:var(--paper);
+    border-radius:22px 22px 0 0;
+    padding:10px 20px 24px;
+    transform:translateY(100%); transition:transform 0.25s cubic-bezier(.32,.72,0,1);
+    max-height:88vh; overflow-y:auto;
+    border-top:1px solid var(--paper-line);
+  }
+  .sheet.show{transform:translateY(0);}
+  .sheet-handle{width:38px; height:4px; background:var(--paper-line); border-radius:2px; margin:8px auto 14px;}
+  .sheet h2{font-family:'Caveat',cursive; font-size:27px; margin:0 0 14px; font-weight:700;}
+
+  .type-toggle{display:flex; background:var(--card); border:1px solid var(--paper-line); border-radius:12px; padding:4px; margin-bottom:16px;}
+  .type-toggle button{
+    flex:1; border:none; background:none; padding:11px 0; border-radius:9px; font-weight:700; font-size:14px; color:var(--ink-soft);
+  }
+  .type-toggle button.active.out{background:var(--red); color:#fff;}
+  .type-toggle button.active.in{background:var(--green); color:#fff;}
+  .type-toggle button.active.buy{background:var(--green); color:#fff;}
+  .type-toggle button.active.sell{background:var(--red); color:#fff;}
+
+  label{display:block; font-size:11.5px; font-weight:700; color:var(--ink-soft); text-transform:uppercase; letter-spacing:0.04em; margin:14px 0 6px;}
+  input[type=number], input[type=text]{
+    width:100%; padding:13px 14px; border-radius:11px; border:1px solid var(--paper-line); background:var(--card);
+    font-size:16px; font-family:'Manrope',sans-serif; color:var(--ink);
+  }
+  input:focus{outline:2px solid var(--gold); outline-offset:1px;}
+  select{
+    width:100%; padding:13px 14px; border-radius:11px; border:1px solid var(--paper-line); background:var(--card);
+    font-size:15px; font-family:'Manrope',sans-serif; color:var(--ink);
+  }
+
+  .cat-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:6px;}
+  .cat-choice{
+    background:var(--card); border:1px solid var(--paper-line); border-radius:12px; padding:10px 4px;
+    display:flex; flex-direction:column; align-items:center; gap:4px; font-size:11px; font-weight:600; color:var(--ink-soft);
+  }
+  .cat-choice .ic{font-size:20px;}
+  .cat-choice.selected{border-color:var(--gold); background:#FBF3DE; color:var(--ink);}
+
+  .calc-row{
+    display:flex; justify-content:space-between; font-size:13px; color:var(--ink-soft);
+    margin-top:10px; padding-top:10px; border-top:1px dashed var(--paper-line);
+  }
+  .calc-row b{color:var(--ink);}
+  .rate-input-wrap{position:relative;}
+  .rate-use-current{
+    position:absolute; right:8px; top:50%; transform:translateY(-50%);
+    font-size:11px; font-weight:700; color:var(--gold); background:none; border:none; padding:6px;
+  }
+  .help-text{font-size:12px; color:var(--ink-soft); margin-top:6px; line-height:1.5;}
+
+  .save-btn{
+    width:100%; margin-top:20px; padding:15px; border:none; border-radius:13px;
+    background:var(--ink); color:var(--paper); font-weight:700; font-size:15px;
+  }
+  .save-btn:active{opacity:0.85;}
+
+  .fx-pick-grid{display:flex; gap:8px; margin-top:6px;}
+  .fx-pick{
+    flex:1; padding:12px 0; border-radius:11px; border:1px solid var(--paper-line); background:var(--card);
+    font-weight:700; font-size:13px; color:var(--ink-soft); text-align:center;
+  }
+  .fx-pick.selected{border-color:var(--gold); background:#FBF3DE; color:var(--ink);}
+
+  .offline-banner{
+    position:relative; z-index:1; margin:0 16px 12px 50px; padding:9px 13px;
+    background:#FBF3DE; border:1px solid var(--gold); border-radius:10px; font-size:12px; color:var(--ink);
+    display:none; align-items:center; gap:7px;
+  }
+  .offline-banner.show{display:flex;}
+
+  @media (prefers-reduced-motion: reduce){
+    .sheet, .fab{transition:none;}
+  }
+</style>
+</head>
+<body>
+<div class="margin-rule"></div>
+
+<div class="page active" id="pageHome">
+
+<header>
+  <div class="eyebrow">Mening daftarim</div>
+  <h1>Kirim-chiqim</h1>
+</header>
+
+<div class="offline-banner" id="offlineBanner">⚠️ <span>Kurslar yangilanmadi — internetni tekshiring</span></div>
+
+<div class="balance-card">
+  <div class="balance-label">Joriy balans</div>
+  <div class="balance-amount" id="balanceAmount">0 so'm</div>
+  <div class="sub-row">
+    <span><span class="dot in"></span>Kirim: <b id="totalIn">0</b></span>
+    <span><span class="dot out"></span>Chiqim: <b id="totalOut">0</b></span>
+  </div>
+</div>
+
+<div class="section-title">Valyutalar (CBU rasmiy kursi)</div>
+<div class="fx-strip" id="fxStrip"></div>
+
+<div class="section-title" id="catSectionTitle" style="display:none;">Kategoriyalar bo'yicha</div>
+<div class="cat-scroll" id="catScroll"></div>
+
+<div class="section-title">So'nggi yozuvlar</div>
+<div class="list" id="entryList"></div>
+<div class="empty" id="emptyState">
+  <span class="big">Daftar hali bo'sh</span>
+  Pastdagi + tugmasi bilan birinchi yozuvni qo'shing
+</div>
+
+</div><!-- /pageHome -->
+
+<div class="page" id="pageReport">
+  <div class="report-header">
+    <div class="eyebrow">Tahlil</div>
+    <h1>Hisobot</h1>
+  </div>
+
+  <div class="period-tabs">
+    <button class="period-tab" data-period="week">Hafta</button>
+    <button class="period-tab active" data-period="month">Oy</button>
+    <button class="period-tab" data-period="all">Hammasi</button>
+  </div>
+
+  <div class="report-summary">
+    <div class="summary-box">
+      <div class="balance-label">Kirim</div>
+      <div class="sval green" id="repIn">0</div>
+    </div>
+    <div class="summary-box">
+      <div class="balance-label">Chiqim</div>
+      <div class="sval red" id="repOut">0</div>
+    </div>
+  </div>
+
+  <div class="report-block">
+    <h3>Balans dinamikasi</h3>
+    <div class="chart-wrap"><canvas id="balanceChart"></canvas></div>
+  </div>
+
+  <div class="report-block">
+    <h3>Chiqim taqsimoti</h3>
+    <div class="chart-wrap donut"><canvas id="outDonut"></canvas></div>
+  </div>
+
+  <div class="report-block">
+    <h3>Chiqim kategoriyalari</h3>
+    <div id="repOutCats"></div>
+  </div>
+
+  <div class="report-block">
+    <h3>Kirim kategoriyalari</h3>
+    <div id="repInCats"></div>
+  </div>
+
+  <div class="report-block">
+    <h3>Valyuta savdosi: foyda va zarar</h3>
+    <div class="fx-pl-grid" id="repFxPl"></div>
+    <div class="pl-summary-row total" style="margin-top:10px;">
+      <span class="lbl">Jami sof natija</span>
+      <span class="val" id="repPlNetAll">0 so'm</span>
+    </div>
+  </div>
+</div><!-- /pageReport -->
+
+<button class="fab" id="addBtn" aria-label="Yangi yozuv qo'shish">+</button>
+
+<div class="bottom-nav">
+  <button class="nav-btn active" id="navHome" data-page="pageHome">
+    <span class="nav-ic">🏠</span><span>Bosh</span>
+  </button>
+  <button class="nav-btn" id="navReport" data-page="pageReport">
+    <span class="nav-ic">📊</span><span>Hisobot</span>
+  </button>
+</div>
+
+<!-- Entry sheet -->
+<div class="sheet-backdrop" id="backdrop"></div>
+<div class="sheet" id="sheet">
+  <div class="sheet-handle"></div>
+  <h2 id="sheetTitle">Yangi yozuv</h2>
+
+  <div class="type-toggle">
+    <button type="button" class="active out" id="btnOut" data-type="chiqim">Chiqim</button>
+    <button type="button" class="in" id="btnIn" data-type="kirim">Kirim</button>
+  </div>
+
+  <label for="amountInput">Summa (so'm)</label>
+  <input type="number" id="amountInput" inputmode="numeric" placeholder="0">
+
+  <label>Kategoriya</label>
+  <div class="cat-grid" id="catGrid"></div>
+
+  <label for="noteInput">Izoh (ixtiyoriy)</label>
+  <input type="text" id="noteInput" placeholder="Masalan: bozor, taksi...">
+
+  <button class="save-btn" id="saveBtn">Saqlash</button>
+</div>
+
+<!-- FX sheet -->
+<div class="sheet-backdrop" id="fxBackdrop"></div>
+<div class="sheet" id="fxSheet">
+  <div class="sheet-handle"></div>
+  <h2 id="fxSheetTitle">Valyuta oldim</h2>
+
+  <label>Valyuta</label>
+  <div class="fx-pick-grid" id="fxPickGrid"></div>
+
+  <div class="type-toggle" style="margin-top:16px;">
+    <button type="button" class="active buy" id="fxBtnBuy" data-utype="buy">Sotib oldim</button>
+    <button type="button" class="sell" id="fxBtnSell" data-utype="sell">Sotdim</button>
+  </div>
+
+  <label id="fxAmountLabel">Necha dollar</label>
+  <input type="number" id="fxAmountInput" inputmode="decimal" placeholder="0">
+
+  <label id="fxRateLabel">Qaysi kursda (1 USD = ? so'm)</label>
+  <div class="rate-input-wrap">
+    <input type="number" id="fxRateInput" inputmode="numeric" placeholder="0">
+    <button type="button" class="rate-use-current" id="fxUseCurrentRateBtn">Joriy kurs</button>
+  </div>
+
+  <div class="calc-row">
+    <span id="fxCalcLabel">Jami so'mda:</span>
+    <b id="fxCalcTotal">0 so'm</b>
+  </div>
+  <div class="help-text" id="fxHelpText">Bu pul kirim-chiqim balansingizdan kamayadi.</div>
+
+  <button class="save-btn" id="fxSaveBtn">Saqlash</button>
+</div>
+
+<script>
+/* ============================================================
+   CATEGORIES
+   ============================================================ */
+const CATEGORIES = {
+  chiqim: [
+    {id:'ovqat', name:'Oziq-ovqat', icon:'🍞', color:'#A23B2E'},
+    {id:'transport', name:'Transport', icon:'🚌', color:'#B98A2E'},
+    {id:'kommunal', name:'Kommunal', icon:'💡', color:'#5B6B8C'},
+    {id:'kiyim', name:'Kiyim-bosh', icon:'👕', color:'#7A4F8C'},
+    {id:'salomatlik', name:'Salomatlik', icon:'💊', color:'#C2554A'},
+    {id:'taim', name:"O'qish/ta'lim", icon:'📚', color:'#3F6B4A'},
+    {id:'kafe', name:'Kafe/Restoran', icon:'☕', color:'#9C6B3F'},
+    {id:'fx_xarid', name:'Valyuta xaridi', icon:'💵', color:'#2E6B8C'},
+    {id:'boshqa', name:'Boshqa', icon:'✏️', color:'#6B6457'},
+  ],
+  kirim: [
+    {id:'ish_haqi', name:'Ish haqi', icon:'💼', color:'#3F6B4A'},
+    {id:'sovga', name:"Sovg'a", icon:'🎁', color:'#B98A2E'},
+    {id:'biznes', name:'Biznes', icon:'📈', color:'#2E6B8C'},
+    {id:'fx_savdo', name:'Valyuta savdosi', icon:'💱', color:'#2E6B8C'},
+    {id:'boshqa_kirim', name:'Boshqa', icon:'✏️', color:'#6B6457'},
+  ]
+};
+
+const FX_LIST = [
+  {code:'USD', name:'Dollar', flag:'🇺🇸'},
+  {code:'EUR', name:'Yevro', flag:'🇪🇺'},
+  {code:'RUB', name:'Rubl', flag:'🇷🇺'},
+];
+
+let entries = [];
+
+function fmt(n){
+  return Math.round(n).toLocaleString('ru-RU').replace(/,/g,' ');
+}
+function escapeHtml(s){
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+function loadEntries(){
+  try{
+    const raw = localStorage.getItem('daftar_entries');
+    entries = raw ? JSON.parse(raw) : [];
+  }catch(e){ entries = []; }
+}
+function saveEntries(){
+  localStorage.setItem('daftar_entries', JSON.stringify(entries));
+}
+
+function allCats(){
+  return [...CATEGORIES.chiqim, ...CATEGORIES.kirim];
+}
+function getCat(id){
+  return allCats().find(c=>c.id===id) || {name:'Boshqa', icon:'✏️', color:'#6B6457'};
+}
+
+/* ============================================================
+   MAIN LEDGER RENDER
+   ============================================================ */
+function render(){
+  const totalIn = entries.filter(e=>e.type==='kirim').reduce((s,e)=>s+e.amount,0);
+  const totalOut = entries.filter(e=>e.type==='chiqim').reduce((s,e)=>s+e.amount,0);
+  const balance = totalIn - totalOut;
+
+  const balEl = document.getElementById('balanceAmount');
+  balEl.textContent = (balance<0?'-':'') + fmt(Math.abs(balance)) + " so'm";
+  balEl.className = 'balance-amount ' + (balance<0?'neg':'pos');
+  document.getElementById('totalIn').textContent = fmt(totalIn) + " so'm";
+  document.getElementById('totalOut').textContent = fmt(totalOut) + " so'm";
+
+  const catTotals = {};
+  entries.filter(e=>e.type==='chiqim').forEach(e=>{
+    catTotals[e.catId] = (catTotals[e.catId]||0) + e.amount;
+  });
+  const catScroll = document.getElementById('catScroll');
+  const catTitle = document.getElementById('catSectionTitle');
+  const sorted = Object.entries(catTotals).sort((a,b)=>b[1]-a[1]);
+  if(sorted.length===0){
+    catTitle.style.display='none';
+    catScroll.innerHTML='';
+  }else{
+    catTitle.style.display='flex';
+    catScroll.innerHTML = sorted.map(([catId,total])=>{
+      const c = getCat(catId);
+      return `<div class="cat-pill"><span>${c.icon}</span><span>${c.name}</span><span class="amt">${fmt(total)}</span></div>`;
+    }).join('');
+  }
+
+  const list = document.getElementById('entryList');
+  const empty = document.getElementById('emptyState');
+  if(entries.length===0){
+    list.innerHTML='';
+    empty.style.display='block';
+  }else{
+    empty.style.display='none';
+    const sortedEntries = [...entries].sort((a,b)=>b.ts-a.ts).slice(0,100);
+    list.innerHTML = sortedEntries.map(e=>{
+      const c = getCat(e.catId);
+      const dateStr = new Date(e.ts).toLocaleDateString('uz-UZ', {day:'numeric', month:'short'});
+      return `
+        <div class="entry">
+          <div class="icon" style="background:${c.color}22; color:${c.color}">${c.icon}</div>
+          <div class="info">
+            <div class="cat-name">${c.name}</div>
+            <div class="meta">${dateStr}${e.note ? ' · '+escapeHtml(e.note) : ''}</div>
+          </div>
+          <div class="amount ${e.type==='kirim'?'in':'out'}">${e.type==='kirim'?'+':'-'}${fmt(e.amount)}</div>
+          <button class="del" data-id="${e.id}" aria-label="O'chirish">×</button>
+        </div>`;
+    }).join('');
+  }
+}
+
+/* ============================================================
+   ENTRY SHEET (kirim/chiqim)
+   ============================================================ */
+let currentType = 'chiqim';
+let selectedCat = null;
+
+function renderCatGrid(){
+  const grid = document.getElementById('catGrid');
+  const cats = CATEGORIES[currentType];
+  if(!selectedCat || !cats.find(c=>c.id===selectedCat)){
+    selectedCat = cats[0].id;
+  }
+  grid.innerHTML = cats.map(c=>`
+    <button type="button" class="cat-choice ${c.id===selectedCat?'selected':''}" data-cat="${c.id}">
+      <span class="ic">${c.icon}</span>
+      <span>${c.name}</span>
+    </button>
+  `).join('');
+  grid.querySelectorAll('.cat-choice').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      selectedCat = btn.dataset.cat;
+      renderCatGrid();
+    });
+  });
+}
+
+function openSheet(){
+  document.getElementById('backdrop').classList.add('show');
+  document.getElementById('sheet').classList.add('show');
+}
+function closeSheet(){
+  document.getElementById('backdrop').classList.remove('show');
+  document.getElementById('sheet').classList.remove('show');
+  document.getElementById('amountInput').value='';
+  document.getElementById('noteInput').value='';
+}
+
+document.getElementById('addBtn').addEventListener('click', ()=>{
+  currentType='chiqim'; selectedCat=null;
+  document.getElementById('btnOut').classList.add('active');
+  document.getElementById('btnIn').classList.remove('active');
+  renderCatGrid();
+  openSheet();
+});
+document.getElementById('backdrop').addEventListener('click', closeSheet);
+
+document.getElementById('btnOut').addEventListener('click', ()=>{
+  currentType='chiqim'; selectedCat=null;
+  document.getElementById('btnOut').classList.add('active');
+  document.getElementById('btnIn').classList.remove('active');
+  renderCatGrid();
+});
+document.getElementById('btnIn').addEventListener('click', ()=>{
+  currentType='kirim'; selectedCat=null;
+  document.getElementById('btnIn').classList.add('active');
+  document.getElementById('btnOut').classList.remove('active');
+  renderCatGrid();
+});
+
+document.getElementById('saveBtn').addEventListener('click', ()=>{
+  const amountVal = parseFloat(document.getElementById('amountInput').value);
+  if(!amountVal || amountVal<=0){
+    document.getElementById('amountInput').focus();
+    document.getElementById('amountInput').style.outline='2px solid #A23B2E';
+    return;
+  }
+  document.getElementById('amountInput').style.outline='';
+  const note = document.getElementById('noteInput').value.trim();
+  entries.push({
+    id: Date.now().toString(36)+Math.random().toString(36).slice(2,6),
+    type: currentType,
+    catId: selectedCat,
+    amount: amountVal,
+    note: note,
+    ts: Date.now()
+  });
+  saveEntries();
+  render();
+  closeSheet();
+});
+
+document.getElementById('entryList').addEventListener('click', (e)=>{
+  const btn = e.target.closest('.del');
+  if(!btn) return;
+  const id = btn.dataset.id;
+  entries = entries.filter(en=>en.id!==id);
+  saveEntries();
+  render();
+});
+
+/* ============================================================
+   FX (multi-currency) LOGIC
+   ============================================================ */
+let fxLots = {};      // { USD: [{id,amount,rate,ts}], EUR:[...], RUB:[...] }
+let fxRates = {};      // { USD: {rate, date}, EUR:{...}, RUB:{...} }
+
+function loadFxData(){
+  try{ fxLots = JSON.parse(localStorage.getItem('daftar_fx_lots') || '{}'); }catch(e){ fxLots = {}; }
+  try{ fxRates = JSON.parse(localStorage.getItem('daftar_fx_rates') || '{}'); }catch(e){ fxRates = {}; }
+  FX_LIST.forEach(f=>{ if(!fxLots[f.code]) fxLots[f.code]=[]; });
+}
+function saveFxLots(){ localStorage.setItem('daftar_fx_lots', JSON.stringify(fxLots)); }
+function saveFxRates(){ localStorage.setItem('daftar_fx_rates', JSON.stringify(fxRates)); }
+
+function fxWalletTotal(code){
+  return (fxLots[code]||[]).reduce((s,l)=>s+l.amount,0);
+}
+function fxWalletCostSum(code){
+  return (fxLots[code]||[]).reduce((s,l)=>s+(l.amount*l.rate),0);
+}
+
+async function fetchOneRate(code){
+  // CBU.uz blocks direct browser requests (no CORS headers), so we go through
+  // a CORS proxy. We try a couple of proxies in case one is down.
+  const targetUrl = `https://cbu.uz/en/arkhiv-kursov-valyut/json/${code}/`;
+  const proxies = [
+    `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`,
+    `https://corsproxy.io/?url=${encodeURIComponent(targetUrl)}`,
+  ];
+  for(const proxyUrl of proxies){
+    try{
+      const resp = await fetch(proxyUrl);
+      if(!resp.ok) throw new Error('bad response '+resp.status);
+      const data = await resp.json();
+      const item = Array.isArray(data) ? data[0] : data;
+      const rate = parseFloat(item.Rate);
+      const date = item.Date || '';
+      if(rate>0) return {rate, date};
+    }catch(e){
+      console.error('Proxy failed for', code, proxyUrl, e);
+    }
+  }
+  return null;
+}
+
+async function fetchAllRates(){
+  let anySuccess = false;
+  await Promise.all(FX_LIST.map(async (f)=>{
+    const result = await fetchOneRate(f.code);
+    if(result){
+      fxRates[f.code] = {rate: result.rate, date: result.date, fetchedAt: Date.now()};
+      anySuccess = true;
+    }
+  }));
+  saveFxRates();
+  document.getElementById('offlineBanner').classList.toggle('show', !anySuccess && Object.keys(fxRates).length===0);
+  renderFxStrip();
+}
+
+function renderFxStrip(){
+  const strip = document.getElementById('fxStrip');
+  strip.innerHTML = FX_LIST.map(f=>{
+    const rateInfo = fxRates[f.code];
+    const rateStr = rateInfo ? fmt(rateInfo.rate) : '—';
+    const total = fxWalletTotal(f.code);
+    let plHtml = '';
+    if(total>0){
+      if(rateInfo){
+        const pl = (total*rateInfo.rate) - fxWalletCostSum(f.code);
+        const cls = pl>=0?'pos':'neg';
+        plHtml = `<div class="fx-pl ${cls}">${pl>=0?'+':'-'}${fmt(Math.abs(pl))} so'm</div>`;
+      }else{
+        plHtml = `<div class="fx-pl zero">kurs noma'lum</div>`;
+      }
+    }else{
+      plHtml = `<div class="fx-pl zero">zaxira yo'q</div>`;
+    }
+    const isStale = rateInfo && rateInfo.fetchedAt && (Date.now()-rateInfo.fetchedAt > 1000*60*60*24*2);
+    return `
+      <div class="fx-card">
+        <div class="fx-card-head">
+          <span class="fx-flag">${f.flag}</span>
+          <span class="fx-code">${f.code}</span>
+        </div>
+        <div class="fx-rate">${rateStr}</div>
+        <div class="fx-rate-label">so'm kursi</div>
+        ${isStale ? '<div class="fx-stale">⚠ eski ma\'lumot</div>' : ''}
+        <div class="fx-divider"></div>
+        <div class="fx-held">${total.toLocaleString('en-US',{maximumFractionDigits:2})} ${f.code}</div>
+        <div class="fx-held-label">mening zaxiram</div>
+        ${plHtml}
+        <div class="fx-actions">
+          <button data-fx="${f.code}" data-op="buy">+ Oldim</button>
+          <button class="primary" data-fx="${f.code}" data-op="sell">Sotdim</button>
+        </div>
+      </div>`;
+  }).join('');
+
+  strip.querySelectorAll('.fx-actions button').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      openFxSheet(btn.dataset.fx, btn.dataset.op);
+    });
+  });
+}
+
+/* FX sheet */
+let fxSelectedCode = 'USD';
+let fxOpType = 'buy';
+
+function renderFxPickGrid(){
+  const grid = document.getElementById('fxPickGrid');
+  grid.innerHTML = FX_LIST.map(f=>`
+    <button type="button" class="fx-pick ${f.code===fxSelectedCode?'selected':''}" data-code="${f.code}">
+      ${f.flag} ${f.code}
+    </button>
+  `).join('');
+  grid.querySelectorAll('.fx-pick').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      fxSelectedCode = btn.dataset.code;
+      renderFxPickGrid();
+      updateFxSheetLabels();
+      prefillFxRate();
+    });
+  });
+}
+
+function updateFxSheetLabels(){
+  document.getElementById('fxAmountLabel').textContent = `Necha ${fxSelectedCode}`;
+  document.getElementById('fxRateLabel').textContent = `Qaysi kursda (1 ${fxSelectedCode} = ? so'm)`;
+}
+
+function prefillFxRate(){
+  const rateInfo = fxRates[fxSelectedCode];
+  document.getElementById('fxRateInput').value = rateInfo ? Math.round(rateInfo.rate) : '';
+  updateFxCalc();
+}
+
+function openFxSheet(code, type){
+  fxSelectedCode = code;
+  fxOpType = type;
+  document.getElementById('fxSheetTitle').textContent = (type==='buy' ? 'Valyuta oldim' : 'Valyuta sotdim');
+  document.getElementById('fxBtnBuy').classList.toggle('active', type==='buy');
+  document.getElementById('fxBtnSell').classList.toggle('active', type==='sell');
+  document.getElementById('fxCalcLabel').textContent = type==='buy' ? "Jami to'lov (so'm):" : "Jami olinadi (so'm):";
+  document.getElementById('fxHelpText').textContent = type==='buy'
+    ? "Bu summa so'm balansingizdan kamayadi (chiqim sifatida hisoblanadi)."
+    : "Sotilgan valyuta zaxiradan FIFO tartibida ayiriladi, foyda/zarar avtomatik hisoblanadi.";
+  renderFxPickGrid();
+  updateFxSheetLabels();
+  document.getElementById('fxAmountInput').value='';
+  prefillFxRate();
+  document.getElementById('fxBackdrop').classList.add('show');
+  document.getElementById('fxSheet').classList.add('show');
+}
+function closeFxSheet(){
+  document.getElementById('fxBackdrop').classList.remove('show');
+  document.getElementById('fxSheet').classList.remove('show');
+}
+
+function updateFxCalc(){
+  const amt = parseFloat(document.getElementById('fxAmountInput').value) || 0;
+  const rate = parseFloat(document.getElementById('fxRateInput').value) || 0;
+  document.getElementById('fxCalcTotal').textContent = fmt(amt*rate) + " so'm";
+}
+
+document.getElementById('fxBackdrop').addEventListener('click', closeFxSheet);
+document.getElementById('fxBtnBuy').addEventListener('click', ()=>{
+  fxOpType='buy';
+  document.getElementById('fxBtnBuy').classList.add('active');
+  document.getElementById('fxBtnSell').classList.remove('active');
+  document.getElementById('fxSheetTitle').textContent='Valyuta oldim';
+  document.getElementById('fxCalcLabel').textContent = "Jami to'lov (so'm):";
+  document.getElementById('fxHelpText').textContent = "Bu summa so'm balansingizdan kamayadi (chiqim sifatida hisoblanadi).";
+});
+document.getElementById('fxBtnSell').addEventListener('click', ()=>{
+  fxOpType='sell';
+  document.getElementById('fxBtnSell').classList.add('active');
+  document.getElementById('fxBtnBuy').classList.remove('active');
+  document.getElementById('fxSheetTitle').textContent='Valyuta sotdim';
+  document.getElementById('fxCalcLabel').textContent = "Jami olinadi (so'm):";
+  document.getElementById('fxHelpText').textContent = "Sotilgan valyuta zaxiradan FIFO tartibida ayiriladi, foyda/zarar avtomatik hisoblanadi.";
+});
+document.getElementById('fxAmountInput').addEventListener('input', updateFxCalc);
+document.getElementById('fxRateInput').addEventListener('input', updateFxCalc);
+document.getElementById('fxUseCurrentRateBtn').addEventListener('click', ()=>{
+  const rateInfo = fxRates[fxSelectedCode];
+  if(rateInfo){
+    document.getElementById('fxRateInput').value = Math.round(rateInfo.rate);
+    updateFxCalc();
+  }
+});
+
+document.getElementById('fxSaveBtn').addEventListener('click', ()=>{
+  const amt = parseFloat(document.getElementById('fxAmountInput').value);
+  const rate = parseFloat(document.getElementById('fxRateInput').value);
+  const amtInput = document.getElementById('fxAmountInput');
+  const rateInput = document.getElementById('fxRateInput');
+  if(!amt || amt<=0){ amtInput.focus(); amtInput.style.outline='2px solid #A23B2E'; return; }
+  if(!rate || rate<=0){ rateInput.focus(); rateInput.style.outline='2px solid #A23B2E'; return; }
+  amtInput.style.outline=''; rateInput.style.outline='';
+
+  const code = fxSelectedCode;
+  const flag = FX_LIST.find(f=>f.code===code).flag;
+
+  if(fxOpType==='buy'){
+    fxLots[code].push({id: Date.now().toString(36)+Math.random().toString(36).slice(2,6), amount:amt, rate:rate, ts:Date.now()});
+    saveFxLots();
+    entries.push({
+      id: Date.now().toString(36)+Math.random().toString(36).slice(2,6)+'f',
+      type:'chiqim', catId:'fx_xarid', amount: amt*rate,
+      note: `${flag} ${code} oldim (${amt} @ ${fmt(rate)})`, ts: Date.now(), fxCode: code
+    });
+    saveEntries();
+  }else{
+    let remaining = amt;
+    let costBasis = 0;
+    if(remaining > fxWalletTotal(code) + 1e-9){
+      alert(`Zaxirangizda yetarli ${code} yo'q!`);
+      return;
+    }
+    const newLots = [];
+    for(const lot of fxLots[code]){
+      if(remaining<=0){ newLots.push(lot); continue; }
+      if(lot.amount<=remaining){
+        costBasis += lot.amount*lot.rate;
+        remaining -= lot.amount;
+      }else{
+        costBasis += remaining*lot.rate;
+        newLots.push({...lot, amount: lot.amount-remaining});
+        remaining = 0;
+      }
+    }
+    fxLots[code] = newLots.filter(l=>l.amount>1e-9);
+    saveFxLots();
+    const proceeds = amt*rate;
+    const realizedPL = proceeds - costBasis;
+    const plNote = realizedPL>=0
+      ? `${flag} ${code} sotdim (${amt} @ ${fmt(rate)}), foyda: +${fmt(realizedPL)} so'm`
+      : `${flag} ${code} sotdim (${amt} @ ${fmt(rate)}), zarar: -${fmt(Math.abs(realizedPL))} so'm`;
+    entries.push({
+      id: Date.now().toString(36)+Math.random().toString(36).slice(2,6)+'f',
+      type:'kirim', catId:'fx_savdo', amount: proceeds,
+      note: plNote, ts: Date.now(), pl: realizedPL, fxCode: code
+    });
+    saveEntries();
+  }
+  render();
+  renderFxStrip();
+  closeFxSheet();
+});
+
+/* ============================================================
+   NAVIGATION
+   ============================================================ */
+function switchPage(pageId){
+  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active', p.id===pageId));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active', b.dataset.page===pageId));
+  document.getElementById('addBtn').style.display = (pageId==='pageHome') ? 'flex' : 'none';
+  if(pageId==='pageReport') renderReport();
+}
+document.getElementById('navHome').addEventListener('click', ()=>switchPage('pageHome'));
+document.getElementById('navReport').addEventListener('click', ()=>switchPage('pageReport'));
+
+/* ============================================================
+   REPORT (charts + breakdowns)
+   ============================================================ */
+let reportPeriod = 'month';
+let balanceChartInstance = null;
+let outDonutInstance = null;
+
+document.querySelectorAll('.period-tab').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    reportPeriod = btn.dataset.period;
+    document.querySelectorAll('.period-tab').forEach(b=>b.classList.toggle('active', b===btn));
+    renderReport();
+  });
+});
+
+function periodStart(period){
+  const now = new Date();
+  if(period==='week'){ const d=new Date(now); d.setDate(d.getDate()-7); return d.getTime(); }
+  if(period==='month'){ const d=new Date(now); d.setMonth(d.getMonth()-1); return d.getTime(); }
+  return 0;
+}
+
+function renderCatBars(container, catList, catTotals, total, colorFallback){
+  const sorted = Object.entries(catTotals).sort((a,b)=>b[1]-a[1]);
+  if(sorted.length===0){
+    container.innerHTML = '<div class="report-empty">Bu davrda yozuv yo\'q</div>';
+    return;
+  }
+  container.innerHTML = sorted.map(([catId, amt])=>{
+    const c = catList.find(x=>x.id===catId) || {name:'Boshqa', icon:'✏️', color:colorFallback};
+    const pct = total>0 ? Math.round((amt/total)*100) : 0;
+    return `
+      <div class="cat-bar-row">
+        <div class="cb-icon">${c.icon}</div>
+        <div class="cb-info">
+          <div class="cb-top"><span class="cb-name">${c.name}</span><span class="cb-amt">${fmt(amt)} so'm</span></div>
+          <div class="cat-bar-track"><div class="cat-bar-fill" style="width:${pct}%; background:${c.color}"></div></div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function buildBalanceSeries(periodEntries, startTs){
+  // group by day, cumulative running balance from start of all-time up to each day in range
+  const beforeStart = entries.filter(e=>e.ts<startTs);
+  let running = beforeStart.reduce((s,e)=> s + (e.type==='kirim'?e.amount:-e.amount), 0);
+
+  const byDay = {};
+  periodEntries.slice().sort((a,b)=>a.ts-b.ts).forEach(e=>{
+    const d = new Date(e.ts);
+    const key = d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    if(!byDay[key]) byDay[key]=0;
+    byDay[key] += (e.type==='kirim'?e.amount:-e.amount);
+  });
+  const days = Object.keys(byDay).sort();
+  const labels = [];
+  const values = [];
+  days.forEach(day=>{
+    running += byDay[day];
+    const d = new Date(day);
+    labels.push(d.toLocaleDateString('uz-UZ',{day:'numeric', month:'short'}));
+    values.push(running);
+  });
+  if(labels.length===0){
+    labels.push('Hozir');
+    values.push(running);
+  }
+  return {labels, values};
+}
+
+function renderReport(){
+  const startTs = periodStart(reportPeriod);
+  const periodEntries = entries.filter(e=>e.ts>=startTs);
+
+  const totalIn = periodEntries.filter(e=>e.type==='kirim').reduce((s,e)=>s+e.amount,0);
+  const totalOut = periodEntries.filter(e=>e.type==='chiqim').reduce((s,e)=>s+e.amount,0);
+  document.getElementById('repIn').textContent = fmt(totalIn) + " so'm";
+  document.getElementById('repOut').textContent = fmt(totalOut) + " so'm";
+
+  const outCats = {};
+  periodEntries.filter(e=>e.type==='chiqim').forEach(e=>{ outCats[e.catId]=(outCats[e.catId]||0)+e.amount; });
+  renderCatBars(document.getElementById('repOutCats'), CATEGORIES.chiqim, outCats, totalOut, '#6B6457');
+
+  const inCats = {};
+  periodEntries.filter(e=>e.type==='kirim').forEach(e=>{ inCats[e.catId]=(inCats[e.catId]||0)+e.amount; });
+  renderCatBars(document.getElementById('repInCats'), CATEGORIES.kirim, inCats, totalIn, '#6B6457');
+
+  // Balance line chart
+  const series = buildBalanceSeries(periodEntries, startTs);
+  const ctx1 = document.getElementById('balanceChart').getContext('2d');
+  if(balanceChartInstance) balanceChartInstance.destroy();
+  balanceChartInstance = new Chart(ctx1, {
+    type:'line',
+    data:{
+      labels: series.labels,
+      datasets:[{
+        data: series.values,
+        borderColor:'#2B2A28',
+        backgroundColor:'rgba(43,42,40,0.06)',
+        fill:true,
+        tension:0.3,
+        pointRadius:0,
+        borderWidth:2
+      }]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{legend:{display:false}, tooltip:{callbacks:{label:(c)=>fmt(c.parsed.y)+" so'm"}}},
+      scales:{
+        x:{ticks:{color:'#6B6457', font:{size:10}, maxTicksLimit:6}, grid:{display:false}},
+        y:{ticks:{color:'#6B6457', font:{size:10}, callback:(v)=>fmt(v)}, grid:{color:'#D9CFB6'}}
+      }
+    }
+  });
+
+  // Spending donut
+  const ctx2 = document.getElementById('outDonut').getContext('2d');
+  const outSorted = Object.entries(outCats).sort((a,b)=>b[1]-a[1]);
+  if(outDonutInstance) outDonutInstance.destroy();
+  if(outSorted.length===0){
+    document.getElementById('outDonut').style.display='none';
+  }else{
+    document.getElementById('outDonut').style.display='block';
+    outDonutInstance = new Chart(ctx2, {
+      type:'doughnut',
+      data:{
+        labels: outSorted.map(([id])=>getCat(id).name),
+        datasets:[{
+          data: outSorted.map(([,v])=>v),
+          backgroundColor: outSorted.map(([id])=>getCat(id).color),
+          borderColor:'#FFFDF8',
+          borderWidth:2
+        }]
+      },
+      options:{
+        responsive:true, maintainAspectRatio:false,
+        cutout:'62%',
+        plugins:{
+          legend:{position:'bottom', labels:{color:'#2B2A28', font:{size:11}, padding:10, boxWidth:11}},
+          tooltip:{callbacks:{label:(c)=>c.label+': '+fmt(c.parsed)+" so'm"}}
+        }
+      }
+    });
+  }
+
+  // FX P/L breakdown per currency
+  const fxPlContainer = document.getElementById('repFxPl');
+  let netAll = 0;
+  fxPlContainer.innerHTML = FX_LIST.map(f=>{
+    const sellEntries = periodEntries.filter(e=>e.catId==='fx_savdo' && e.fxCode===f.code && typeof e.pl==='number');
+    const net = sellEntries.reduce((s,e)=>s+e.pl,0);
+    netAll += net;
+    const total = fxWalletTotal(f.code);
+    const rateInfo = fxRates[f.code];
+    let unrealStr = '';
+    if(total>0 && rateInfo){
+      const unreal = (total*rateInfo.rate) - fxWalletCostSum(f.code);
+      unrealStr = ` · qo'lda: ${unreal>=0?'+':'-'}${fmt(Math.abs(unreal))}`;
+    }
+    const cls = net>=0?'pos':'neg';
+    return `<div class="fx-pl-item">
+      <span class="fname">${f.flag} ${f.code}</span>
+      <span class="val ${cls}">${net>=0?'+':'-'}${fmt(Math.abs(net))} so'm${unrealStr}</span>
+    </div>`;
+  }).join('');
+  const netAllEl = document.getElementById('repPlNetAll');
+  netAllEl.textContent = (netAll>=0?'+':'-') + fmt(Math.abs(netAll)) + " so'm";
+  netAllEl.className = 'val ' + (netAll>=0?'pos':'neg');
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+loadEntries();
+loadFxData();
+renderCatGrid();
+render();
+renderFxStrip();
+fetchAllRates(); // always refresh rates from internet on app load
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load', ()=>{
+    navigator.serviceWorker.register('sw.js').catch(e=>console.error('SW register failed', e));
+  });
+}
+</script>
+</body>
+</html>
